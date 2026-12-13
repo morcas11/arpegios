@@ -3,27 +3,32 @@ name: Build MORCAS ARP
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
-    tags: [ 'v*' ]
+    branches:
+      - main
+      - master
 
 jobs:
   build-windows:
     runs-on: windows-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Configure
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
 
-      - name: Build VST3 and Standalone
-        run: cmake --build build --config Release --target MORCASARP_VST3 MORCASARP_Standalone
+      - name: Configure CMake
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
-      - name: Upload build artifacts
+      - name: Build VST3
+        run: cmake --build build --config Release --target MORCASARP_VST3
+
+      - name: Upload VST3
         uses: actions/upload-artifact@v4
         with:
-          name: MORCAS-ARP-Windows-x64
-          path: |
-            build/MORCASARP_artefacts/Release/VST3/
-            build/MORCASARP_artefacts/Release/Standalone/
+          name: MORCAS-ARP-VST3-Windows
+          path: build/MORCASARP_artefacts/Release/VST3/
           if-no-files-found: error
